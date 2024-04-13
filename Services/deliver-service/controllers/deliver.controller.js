@@ -3,8 +3,8 @@ import createError from '../utils/createError.js';
 
 //create a new delivery for sellers
 export const createDeliver = async (req, res, next) => {
-  if (req.isSeller)
-    return next(createError(403, 'Only users can create a delivery option!'));
+  if (!req.isSeller)
+    return next(createError(403, 'Only sellers can create  delivery option!'));
 
   const newDeliver = new Deliver({
     userId: req.userId,
@@ -36,7 +36,7 @@ export const deleteDeliver = async (req, res, next) => {
 export const getDeliver = async (req, res, next) => {
   try {
     const deliver = await Deliver.findById(req.params.id);
-    if (!deliver) return next(createError(404, 'deliver option Not Found!'));
+    if (!deliver) return next(createError(404, 'Deliver record Not Found!'));
     res.status(200).send(deliver);
   } catch (err) {
     next(err);
@@ -67,7 +67,7 @@ export const getDeliver = async (req, res, next) => {
 
 
 //create update selected product
-export const updateDelivers = async (req, res) => {
+export const updateDelivers = async (req, res, next) => {
   try {
     const productId = req.params.id;
 
@@ -81,15 +81,20 @@ export const updateDelivers = async (req, res) => {
     );
 
     if (!updatedProduct) {
-      return res.status(404).json({ error: 'product is not found' });
+      return next(createError(404, 'product not found'));
+    }
+
+    if (updatedProduct.userId !== req.userId) {
+      return next(createError(403, 'You can update your own delivery product only'));
     }
 
     return res.json({
       message: 'Product details updated successfully',
       product: updatedProduct,
     });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Server error' });
+
+  } catch (err) {
+    next(err);
   }
 };
+
