@@ -2,10 +2,9 @@
   "name": "user-service",
   "version": "1.0.0",
   "description": "",
- 
   "type": "module",
   "scripts": {
-    "start": "node index.js"
+    "start": "node init && node index.js"
   },
   "keywords": [],
   "author": "",
